@@ -37,7 +37,7 @@ concurrency:
 
 env:
   # mcp-publisher is the registry's own CLI, released from the registry's repo.
-  # linux_arm64 build for the self-hosted (ARM64) pool. Checksum from the release's
+  # linux_arm64 build for the GitHub-hosted ARM64 runner. Checksum from the release's
   # own registry_1.8.1_checksums.txt, verified independently by downloading and
   # hashing the artifact (2026-09-15).
   MCP_PUBLISHER_VERSION: '1.8.1'
@@ -52,9 +52,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     # One checkout, a changelog awk, one gh release: minutes, not tens.
     timeout-minutes: 10
-    # Runs on the org's self-hosted pool. ARM64 because it validates server.json with
-    # the same linux_arm64 mcp-publisher build as `publish` before it releases.
-    runs-on: [self-hosted, ARM64]
+    # GitHub-hosted ARM64: a public repo may not use the org's self-hosted pool. ARM64
+    # because it validates server.json with the same linux_arm64 mcp-publisher build as
+    # `publish` before it releases.
+    runs-on: ubuntu-24.04-arm
     outputs:
       # Read before the tagged/untagged fork, so `publish` sees it on every run --
       # including the already-tagged one, which is the registry catch-up path.
@@ -149,9 +150,8 @@ jobs:
     # and the registry should not get ahead of a GitHub release that was refused.
     needs: tag
     # `Install mcp-publisher` downloads the linux_arm64 build unconditionally, so this job
-    # only works on an ARM64 runner. ARM64 is a label every self-hosted runner applies to
-    # itself from its architecture, so this pins the pair rather than adding a requirement.
-    runs-on: [self-hosted, ARM64]
+    # only works on an ARM64 runner: the GitHub-hosted ARM64 image.
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     env:
